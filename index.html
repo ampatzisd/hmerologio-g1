@@ -1,0 +1,1036 @@
+
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ημερολόγιο Τάξης Γ1</title>
+
+<style>
+*{box-sizing:border-box}
+
+body{
+  margin:0;
+  font-family:Arial,sans-serif;
+  background:#f2f6fc;
+  color:#263548;
+}
+
+header{
+  background:#1769aa;
+  color:white;
+  text-align:center;
+  padding:25px 15px;
+}
+
+header h1{margin:0;font-size:28px}
+header p{margin:8px 0 0;font-size:14px}
+
+.container{
+  max-width:1100px;
+  margin:25px auto;
+  padding:0 15px;
+}
+
+.card{
+  background:white;
+  border-radius:14px;
+  padding:22px;
+  margin-bottom:20px;
+  box-shadow:0 3px 14px #0000000c;
+}
+
+h2{color:#1769aa;margin-top:0}
+
+label{
+  display:block;
+  font-weight:bold;
+  margin:12px 0 6px;
+  font-size:14px;
+}
+
+input,select,textarea{
+  width:100%;
+  padding:13px;
+  border:1px solid #cbd5e1;
+  border-radius:8px;
+  font-size:16px;
+  margin-bottom:8px;
+  background:white;
+}
+
+textarea{min-height:110px;resize:vertical}
+
+button{
+  border:0;
+  border-radius:8px;
+  padding:12px 16px;
+  background:#1769aa;
+  color:white;
+  font-size:14px;
+  cursor:pointer;
+  margin:3px;
+}
+
+button:hover{opacity:.9}
+button:disabled{opacity:.5;cursor:wait}
+button.secondary{background:#64748b}
+button.danger{background:#dc3545}
+button.light{background:#e8f2fc;color:#1769aa}
+button.full{width:100%;margin:12px 0}
+
+.hidden{display:none!important}
+
+.role{
+  display:inline-block;
+  background:#e5f1ff;
+  color:#1769aa;
+  padding:7px 12px;
+  border-radius:20px;
+  font-size:13px;
+  font-weight:bold;
+}
+
+#message{color:#c62828;font-weight:bold}
+#success{color:#16803c;font-weight:bold}
+#status{color:#64748b;font-size:13px}
+
+/* ΗΜΕΡΟΛΟΓΙΟ */
+
+.calendar-top{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-bottom:18px;
+}
+
+.month-title{
+  font-size:23px;
+  font-weight:bold;
+  color:#1769aa;
+  text-transform:capitalize;
+}
+
+.calendar-grid{
+  display:grid;
+  grid-template-columns:repeat(7,minmax(0,1fr));
+  border-top:1px solid #dce5ef;
+  border-left:1px solid #dce5ef;
+}
+
+.weekday{
+  background:#eaf3fc;
+  color:#1769aa;
+  text-align:center;
+  font-weight:bold;
+  padding:12px 2px;
+  font-size:13px;
+  border-right:1px solid #dce5ef;
+  border-bottom:1px solid #dce5ef;
+}
+
+.day{
+  min-height:105px;
+  padding:8px 5px;
+  background:white;
+  border-right:1px solid #dce5ef;
+  border-bottom:1px solid #dce5ef;
+  cursor:pointer;
+  position:relative;
+}
+
+.day:hover{background:#f1f7fd}
+.day.outside{background:#f7f9fc;color:#aab5c2}
+.day.selected{background:#e6f2ff;outline:2px solid #1769aa;outline-offset:-2px}
+.day.today .day-number{
+  background:#1769aa;
+  color:white;
+  border-radius:50%;
+}
+
+.day-number{
+  width:27px;
+  height:27px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:14px;
+  font-weight:bold;
+  margin-bottom:5px;
+}
+
+.day-event{
+  display:block;
+  background:#e4f0ff;
+  color:#145b99;
+  font-size:11px;
+  padding:4px 5px;
+  margin-top:4px;
+  border-radius:4px;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  white-space:nowrap;
+}
+
+.day-event.work{background:#fff1d9;color:#946000}
+.day-event.material{background:#e4f6e9;color:#23743c}
+.day-event.activity{background:#f3e8ff;color:#7135a3}
+
+.more-events{
+  font-size:10px;
+  color:#64748b;
+  margin-top:4px;
+}
+
+.calendar-legend{
+  display:flex;
+  flex-wrap:wrap;
+  gap:12px;
+  margin-top:15px;
+  font-size:12px;
+  color:#64748b;
+}
+
+.legend-item{display:flex;align-items:center;gap:5px}
+.legend-dot{width:10px;height:10px;border-radius:3px}
+
+.section-heading{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  flex-wrap:wrap;
+}
+
+.entry{
+  border:1px solid #e1e8f0;
+  border-left:5px solid #1769aa;
+  border-radius:9px;
+  padding:16px;
+  margin:12px 0;
+  background:white;
+}
+
+.entry.work{border-left-color:#e6a32d}
+.entry.material{border-left-color:#3b9b59}
+.entry.activity{border-left-color:#9656c5}
+
+.entry h3{color:#1769aa;margin:8px 0}
+.entry p{line-height:1.6;white-space:pre-wrap}
+.meta{color:#64748b;font-size:12px}
+
+.empty{
+  text-align:center;
+  color:#718096;
+  padding:25px 10px;
+  background:#f7f9fc;
+  border-radius:9px;
+}
+
+footer{
+  text-align:center;
+  padding:25px;
+  color:#718096;
+}
+
+@media(max-width:650px){
+  header h1{font-size:23px}
+  .card{padding:13px}
+  .day{min-height:75px;padding:4px 2px}
+  .day-number{width:23px;height:23px;font-size:12px}
+  .day-event{font-size:9px;padding:3px 2px}
+  .weekday{font-size:10px;padding:9px 1px}
+  .month-title{font-size:19px}
+  .calendar-top button{padding:9px 10px;font-size:12px}
+  .more-events{font-size:9px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>Ημερολόγιο Τάξης Γ1</h1>
+  <p>Ανακοινώσεις · Εργασίες · Εκπαιδευτικό υλικό · Δραστηριότητες</p>
+</header>
+
+<div class="container">
+
+  <!-- ΕΙΣΟΔΟΣ -->
+  <section id="loginScreen" class="card">
+    <h2>Καλώς ήρθατε!</h2>
+    <p>Επιλέξτε τρόπο εισόδου και πληκτρολογήστε το PIN.</p>
+
+    <label for="role">Είσοδος ως</label>
+    <select id="role">
+      <option value="parent">Γονέας</option>
+      <option value="admin">Διαχειριστής</option>
+    </select>
+
+    <label for="pin">PIN πρόσβασης</label>
+    <input id="pin" type="password" inputmode="numeric"
+           maxlength="4" placeholder="Πληκτρολογήστε PIN">
+
+    <button class="full" id="loginBtn">ΕΙΣΟΔΟΣ</button>
+    <p id="message"></p>
+  </section>
+
+  <!-- ΚΥΡΙΑ ΕΦΑΡΜΟΓΗ -->
+  <main id="mainApp" class="hidden">
+
+    <section class="card">
+      <div class="section-heading">
+        <div>
+          <h2 style="margin-bottom:8px">Ημερολόγιο Γ1</h2>
+          <span id="roleLabel" class="role"></span>
+        </div>
+        <button class="secondary" id="logoutBtn">Έξοδος</button>
+      </div>
+      <p id="status"></p>
+    </section>
+
+    <!-- ΜΗΝΙΑΙΟ ΗΜΕΡΟΛΟΓΙΟ -->
+    <section class="card">
+
+      <div class="calendar-top">
+        <button class="light" id="prevMonth">‹ Προηγούμενος</button>
+
+        <div class="month-title" id="monthTitle"></div>
+
+        <button class="light" id="nextMonth">Επόμενος ›</button>
+      </div>
+
+      <div style="text-align:center;margin-bottom:12px">
+        <button id="todayBtn">Σήμερα</button>
+      </div>
+
+      <div class="calendar-grid" id="calendarGrid"></div>
+
+      <div class="calendar-legend">
+        <div class="legend-item">
+          <span class="legend-dot" style="background:#1769aa"></span>
+          Ανακοίνωση
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background:#e6a32d"></span>
+          Εργασία
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background:#3b9b59"></span>
+          Εκπαιδευτικό υλικό
+        </div>
+        <div class="legend-item">
+          <span class="legend-dot" style="background:#9656c5"></span>
+          Δραστηριότητα
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ΚΑΤΑΧΩΡΙΣΕΙΣ ΕΠΙΛΕΓΜΕΝΗΣ ΗΜΕΡΑΣ -->
+    <section class="card">
+
+      <div class="section-heading">
+        <h2 id="selectedDateTitle">Καταχωρίσεις ημέρας</h2>
+        <button id="newEntryBtn">+ Νέα καταχώριση</button>
+      </div>
+
+      <div id="entriesList">
+        Επιλέξτε μια ημέρα.
+      </div>
+
+    </section>
+
+    <!-- ΦΟΡΜΑ -->
+    <section class="card hidden" id="formCard">
+
+      <h2 id="formTitle">Νέα καταχώριση</h2>
+
+      <form id="entryForm">
+
+        <label for="category">Κατηγορία</label>
+        <select id="category" required>
+          <option value="Ανακοίνωση">Ανακοίνωση</option>
+          <option value="Εργασία">Εργασία</option>
+          <option value="Εκπαιδευτικό υλικό">Εκπαιδευτικό υλικό</option>
+          <option value="Δραστηριότητα">Δραστηριότητα</option>
+        </select>
+
+        <label for="date">Ημερομηνία</label>
+        <input type="date" id="date" required>
+
+        <label for="title">Τίτλος</label>
+        <input type="text" id="title" maxlength="120"
+               placeholder="Γράψτε τον τίτλο" required>
+
+        <label for="description">Περιγραφή</label>
+        <textarea id="description"
+                  placeholder="Γράψτε τις πληροφορίες εδώ..."
+                  required></textarea>
+
+        <button type="submit" id="saveBtn">Αποθήκευση</button>
+        <button type="button" class="secondary" id="cancelBtn">
+          Ακύρωση
+        </button>
+
+        <p id="success"></p>
+
+      </form>
+    </section>
+
+  </main>
+
+</div>
+
+<footer>Ημερολόγιο Τάξης Γ1</footer>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+  getAuth,
+  signInAnonymously,
+  signOut
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+import {
+  getDatabase,
+  ref,
+  push,
+  set,
+  update,
+  remove,
+  onValue
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+
+
+// FIREBASE CONFIGURATION
+
+const firebaseConfig = {
+  apiKey: "AIzaSyCxQPCfCLIcVqf9QU1wJZLvBxYtZNFzd3E",
+  authDomain: "hmerologio-g1.firebaseapp.com",
+  databaseURL: "https://hmerologio-g1-default-rtdb.europe-west1.firebasedatabase.app",
+  projectId: "hmerologio-g1",
+  storageBucket: "hmerologio-g1.firebasestorage.app",
+  messagingSenderId: "1086855144150",
+  appId: "1:1086855144150:web:644f4ea5a43fda3c1e5f77"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getDatabase(app);
+
+const entriesRef = ref(db,"entries/g1");
+
+
+// STATE
+
+let currentRole = null;
+let editingId = null;
+let currentEntries = {};
+let stopListening = null;
+
+const today = new Date();
+today.setHours(0,0,0,0);
+
+let selectedDate = localDate(today);
+let displayedMonth = new Date(today.getFullYear(),today.getMonth(),1);
+
+
+// ELEMENTS
+
+const loginScreen = document.getElementById("loginScreen");
+const mainApp = document.getElementById("mainApp");
+const pinInput = document.getElementById("pin");
+const roleSelect = document.getElementById("role");
+const message = document.getElementById("message");
+const success = document.getElementById("success");
+const entriesList = document.getElementById("entriesList");
+const entryForm = document.getElementById("entryForm");
+const formCard = document.getElementById("formCard");
+const calendarGrid = document.getElementById("calendarGrid");
+
+
+// DATE HELPERS
+
+function localDate(date){
+  const d = date || new Date();
+  const year = d.getFullYear();
+  const month = String(d.getMonth()+1).padStart(2,"0");
+  const day = String(d.getDate()).padStart(2,"0");
+  return `${year}-${month}-${day}`;
+}
+
+function parseDate(value){
+  const parts = value.split("-").map(Number);
+  return new Date(parts[0],parts[1]-1,parts[2]);
+}
+
+function formatGreekDate(value){
+  return parseDate(value).toLocaleDateString("el-GR",{
+    weekday:"long",
+    day:"numeric",
+    month:"long",
+    year:"numeric"
+  });
+}
+
+function monthName(date){
+  return date.toLocaleDateString("el-GR",{
+    month:"long",
+    year:"numeric"
+  });
+}
+
+function escapeHTML(value){
+  return String(value ?? "").replace(/[&<>"']/g,char=>({
+    "&":"&amp;",
+    "<":"&lt;",
+    ">":"&gt;",
+    '"':"&quot;",
+    "'":"&#039;"
+  })[char]);
+}
+
+function categoryClass(category){
+  if(category === "Εργασία") return "work";
+  if(category === "Εκπαιδευτικό υλικό") return "material";
+  if(category === "Δραστηριότητα") return "activity";
+  return "";
+}
+
+
+// LOGIN
+
+document.getElementById("loginBtn").addEventListener("click",async()=>{
+
+  message.textContent = "";
+
+  const pin = pinInput.value.trim();
+  const selectedRole = roleSelect.value;
+
+  if(selectedRole === "parent" && pin !== "0000"){
+    message.textContent = "Λάθος PIN γονέα.";
+    return;
+  }
+
+  if(selectedRole === "admin" && pin !== "2026"){
+    message.textContent = "Λάθος PIN διαχειριστή.";
+    return;
+  }
+
+  const btn = document.getElementById("loginBtn");
+  btn.disabled = true;
+  btn.textContent = "Σύνδεση...";
+
+  try{
+
+    if(!auth.currentUser){
+      await signInAnonymously(auth);
+    }
+
+    currentRole = selectedRole;
+
+    loginScreen.classList.add("hidden");
+    mainApp.classList.remove("hidden");
+
+    document.getElementById("roleLabel").textContent =
+      currentRole === "admin" ? "Διαχειριστής" : "Γονέας";
+
+    document.getElementById("status").textContent =
+      "Συνδεδεμένο με τη βάση δεδομένων.";
+
+    startListening();
+    renderCalendar();
+    renderSelectedDay();
+
+  }catch(error){
+
+    message.textContent =
+      "Δεν ήταν δυνατή η σύνδεση: " + error.message;
+
+  }finally{
+
+    btn.disabled = false;
+    btn.textContent = "ΕΙΣΟΔΟΣ";
+
+  }
+
+});
+
+
+// FIREBASE LISTENER
+
+function startListening(){
+
+  if(stopListening) stopListening();
+
+  stopListening = onValue(entriesRef,snapshot=>{
+
+    currentEntries = snapshot.val() || {};
+
+    renderCalendar();
+    renderSelectedDay();
+
+  },error=>{
+
+    document.getElementById("status").textContent =
+      "Σφάλμα βάσης: " + error.message;
+
+    entriesList.innerHTML =
+      '<div class="empty">Δεν ήταν δυνατή η φόρτωση των καταχωρίσεων. Ελέγξτε τους κανόνες πρόσβασης της Firebase.</div>';
+
+  });
+
+}
+
+
+// CALENDAR
+
+function renderCalendar(){
+
+  document.getElementById("monthTitle").textContent =
+    monthName(displayedMonth);
+
+  calendarGrid.innerHTML = "";
+
+  const weekdays = [
+    "Δευτέρα","Τρίτη","Τετάρτη","Πέμπτη",
+    "Παρασκευή","Σάββατο","Κυριακή"
+  ];
+
+  weekdays.forEach(day=>{
+    const el = document.createElement("div");
+    el.className = "weekday";
+    el.textContent = day;
+    calendarGrid.appendChild(el);
+  });
+
+  const firstDay = new Date(
+    displayedMonth.getFullYear(),
+    displayedMonth.getMonth(),
+    1
+  );
+
+  const mondayOffset = (firstDay.getDay()+6)%7;
+
+  const start = new Date(
+    firstDay.getFullYear(),
+    firstDay.getMonth(),
+    1-mondayOffset
+  );
+
+  const lastDay = new Date(
+    displayedMonth.getFullYear(),
+    displayedMonth.getMonth()+1,
+    0
+  );
+
+  const totalCells = Math.ceil(
+    (mondayOffset+lastDay.getDate())/7
+  )*7;
+
+  for(let i=0;i<totalCells;i++){
+
+    const day = new Date(start);
+    day.setDate(start.getDate()+i);
+
+    const dateString = localDate(day);
+    const isCurrentMonth =
+      day.getMonth() === displayedMonth.getMonth();
+
+    const isToday = dateString === localDate(today);
+    const isSelected = dateString === selectedDate;
+
+    const dayEntries = Object.values(currentEntries)
+      .filter(item=>item.date === dateString);
+
+    const cell = document.createElement("div");
+
+    cell.className = "day";
+
+    if(!isCurrentMonth) cell.classList.add("outside");
+    if(isToday) cell.classList.add("today");
+    if(isSelected) cell.classList.add("selected");
+
+    let eventsHTML = "";
+
+    dayEntries.slice(0,2).forEach(item=>{
+
+      eventsHTML += `
+        <span class="day-event ${categoryClass(item.category)}">
+          ${escapeHTML(item.title)}
+        </span>
+      `;
+
+    });
+
+    if(dayEntries.length>2){
+      eventsHTML += `
+        <div class="more-events">
+          +${dayEntries.length-2} ακόμη
+        </div>
+      `;
+    }
+
+    cell.innerHTML = `
+      <div class="day-number">${day.getDate()}</div>
+      ${eventsHTML}
+    `;
+
+    cell.addEventListener("click",()=>{
+
+      selectedDate = dateString;
+
+      displayedMonth = new Date(
+        day.getFullYear(),
+        day.getMonth(),
+        1
+      );
+
+      renderCalendar();
+      renderSelectedDay();
+
+    });
+
+    calendarGrid.appendChild(cell);
+
+  }
+
+}
+
+
+// SELECTED DAY ENTRIES
+
+function renderSelectedDay(){
+
+  document.getElementById("selectedDateTitle").textContent =
+    formatGreekDate(selectedDate);
+
+  const entries = Object.entries(currentEntries)
+    .filter(([id,item])=>item.date === selectedDate)
+    .sort((a,b)=>(a[1].createdAt||0)-(b[1].createdAt||0));
+
+  if(entries.length === 0){
+
+    entriesList.innerHTML = `
+      <div class="empty">
+        Δεν υπάρχουν καταχωρίσεις για αυτή την ημέρα.
+      </div>
+    `;
+
+    return;
+  }
+
+  entriesList.innerHTML = entries.map(([id,item])=>`
+
+    <article class="entry ${categoryClass(item.category)}">
+
+      <div class="meta">${escapeHTML(item.category)}</div>
+
+      <h3>${escapeHTML(item.title)}</h3>
+
+      <p>${escapeHTML(item.description)}</p>
+
+      <div>
+        <button data-edit="${escapeHTML(id)}">
+          Επεξεργασία
+        </button>
+
+        ${currentRole === "admin" ? `
+          <button class="danger" data-delete="${escapeHTML(id)}">
+            Διαγραφή
+          </button>
+        ` : ""}
+      </div>
+
+    </article>
+
+  `).join("");
+
+  entriesList.querySelectorAll("[data-edit]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      editEntry(button.dataset.edit);
+    });
+  });
+
+  entriesList.querySelectorAll("[data-delete]").forEach(button=>{
+    button.addEventListener("click",()=>{
+      deleteEntry(button.dataset.delete);
+    });
+  });
+
+}
+
+
+// MONTH NAVIGATION
+
+document.getElementById("prevMonth").addEventListener("click",()=>{
+
+  displayedMonth = new Date(
+    displayedMonth.getFullYear(),
+    displayedMonth.getMonth()-1,
+    1
+  );
+
+  renderCalendar();
+
+});
+
+document.getElementById("nextMonth").addEventListener("click",()=>{
+
+  displayedMonth = new Date(
+    displayedMonth.getFullYear(),
+    displayedMonth.getMonth()+1,
+    1
+  );
+
+  renderCalendar();
+
+});
+
+document.getElementById("todayBtn").addEventListener("click",()=>{
+
+  selectedDate = localDate(today);
+
+  displayedMonth = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    1
+  );
+
+  renderCalendar();
+  renderSelectedDay();
+
+});
+
+
+// NEW ENTRY
+
+document.getElementById("newEntryBtn").addEventListener("click",()=>{
+
+  resetForm();
+
+  document.getElementById("date").value = selectedDate;
+
+  formCard.classList.remove("hidden");
+
+  success.textContent = "";
+
+  formCard.scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+
+});
+
+
+// SAVE / UPDATE
+
+entryForm.addEventListener("submit",async event=>{
+
+  event.preventDefault();
+
+  if(!auth.currentUser){
+    alert("Δεν υπάρχει σύνδεση με τη Firebase.");
+    return;
+  }
+
+  const data = {
+
+    category:document.getElementById("category").value,
+
+    date:document.getElementById("date").value,
+
+    title:document.getElementById("title").value.trim(),
+
+    description:document.getElementById("description").value.trim(),
+
+    updatedAt:Date.now()
+
+  };
+
+  if(!data.title || !data.description || !data.date){
+    alert("Συμπληρώστε όλα τα πεδία.");
+    return;
+  }
+
+  try{
+
+    if(editingId){
+
+      await update(
+        ref(db,"entries/g1/"+editingId),
+        data
+      );
+
+      success.textContent = "Η καταχώριση ενημερώθηκε.";
+
+    }else{
+
+      const newEntry = push(entriesRef);
+
+      data.createdAt = Date.now();
+
+      await set(newEntry,data);
+
+      success.textContent = "Η καταχώριση αποθηκεύτηκε.";
+
+    }
+
+    selectedDate = data.date;
+
+    displayedMonth = new Date(
+      parseDate(data.date).getFullYear(),
+      parseDate(data.date).getMonth(),
+      1
+    );
+
+    resetForm();
+    formCard.classList.add("hidden");
+
+    renderCalendar();
+    renderSelectedDay();
+
+  }catch(error){
+
+    alert("Σφάλμα αποθήκευσης: " + error.message);
+
+  }
+
+});
+
+
+// EDIT ENTRY
+
+function editEntry(id){
+
+  const item = currentEntries[id];
+
+  if(!item) return;
+
+  editingId = id;
+
+  document.getElementById("category").value =
+    item.category || "Ανακοίνωση";
+
+  document.getElementById("date").value =
+    item.date || selectedDate;
+
+  document.getElementById("title").value =
+    item.title || "";
+
+  document.getElementById("description").value =
+    item.description || "";
+
+  document.getElementById("formTitle").textContent =
+    "Επεξεργασία καταχώρισης";
+
+  document.getElementById("saveBtn").textContent =
+    "Ενημέρωση";
+
+  success.textContent = "";
+
+  formCard.classList.remove("hidden");
+
+  formCard.scrollIntoView({
+    behavior:"smooth",
+    block:"start"
+  });
+
+}
+
+
+// DELETE ENTRY
+
+async function deleteEntry(id){
+
+  if(currentRole !== "admin") return;
+
+  const confirmed = confirm(
+    "Θέλετε σίγουρα να διαγράψετε αυτή την καταχώριση;"
+  );
+
+  if(!confirmed) return;
+
+  try{
+
+    await remove(ref(db,"entries/g1/"+id));
+
+  }catch(error){
+
+    alert("Σφάλμα διαγραφής: " + error.message);
+
+  }
+
+}
+
+
+// RESET FORM
+
+function resetForm(){
+
+  editingId = null;
+
+  entryForm.reset();
+
+  document.getElementById("date").value = selectedDate;
+
+  document.getElementById("formTitle").textContent =
+    "Νέα καταχώριση";
+
+  document.getElementById("saveBtn").textContent =
+    "Αποθήκευση";
+
+  success.textContent = "";
+
+}
+
+document.getElementById("cancelBtn").addEventListener("click",()=>{
+
+  resetForm();
+  formCard.classList.add("hidden");
+
+});
+
+
+// LOGOUT
+
+document.getElementById("logoutBtn").addEventListener("click",async()=>{
+
+  if(stopListening){
+    stopListening();
+    stopListening = null;
+  }
+
+  try{
+    await signOut(auth);
+  }catch(error){
+    console.error(error);
+  }
+
+  currentRole = null;
+  editingId = null;
+  currentEntries = {};
+
+  pinInput.value = "";
+  message.textContent = "";
+
+  formCard.classList.add("hidden");
+  mainApp.classList.add("hidden");
+  loginScreen.classList.remove("hidden");
+
+  entriesList.innerHTML = "Επιλέξτε μια ημέρα.";
+
+});
+
+</script>
+
+</body>
+</html>
